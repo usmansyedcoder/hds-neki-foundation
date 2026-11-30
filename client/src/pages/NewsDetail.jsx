@@ -14,17 +14,30 @@ export default function NewsDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-16">
-      <Link to="/news" className="text-brand-blue text-sm">
+      <Link
+        to="/news"
+        className="text-brand-blue text-sm font-semibold hover:underline"
+      >
         ← Back to News
       </Link>
       <h1 className="text-3xl md:text-4xl font-extrabold text-brand-blue mt-4 mb-2">
         {article.title}
       </h1>
-      <p className="text-slate-500 text-sm mb-6">
+      <p className="text-slate-500 text-sm mb-8">
         {new Date(article.createdAt).toLocaleDateString()} · {article.author}
       </p>
+
+      {article.image && (
+        <div className="w-full h-80 md:h-96 rounded-2xl overflow-hidden mb-8 shadow-sm">
+          <img
+            src={article.image}
+            alt={article.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
       <div
-        className="prose max-w-none text-slate-700"
+        className="prose max-w-none text-slate-700 leading-relaxed"
         dangerouslySetInnerHTML={{ __html: article.content }}
       />
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../api/axios";
 import { toast } from "react-toastify";
-import { Trash2 } from "lucide-react";
+import { Trash2, Upload } from "lucide-react";
 
 const emptyForm = {
   title: "",
@@ -15,6 +15,7 @@ const emptyForm = {
 export default function ManagePrograms() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState(null);
 
   const load = () => API.get("/programs/all").then((r) => setItems(r.data));
   useEffect(() => {
@@ -24,15 +25,24 @@ export default function ManagePrograms() {
   const submit = async (e) => {
     e.preventDefault();
     try {
+      const formData = new FormData();
+      Object.keys(form).forEach((key) => formData.append(key, form[key]));
+      if (imageFile) formData.append("image", imageFile);
+
       const slug =
         form.slug ||
         form.title
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/(^-|-$)/g, "");
-      await API.post("/programs", { ...form, slug });
-      toast.success("Program added successfully");
+      formData.set("slug", slug);
+
+      await API.post("/programs", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      toast.success("Program added");
       setForm(emptyForm);
+      setImageFile(null);
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || "Error");
@@ -40,20 +50,18 @@ export default function ManagePrograms() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this program?"))
-      return;
+    if (!window.confirm("Delete this program?")) return;
     await API.delete(`/programs/${id}`);
-    toast.success("Program deleted");
+    toast.success("Deleted");
     load();
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
+    <div className="max-w-6xl mx-auto">
       <h1 className="text-2xl font-bold text-slate-800 mb-6">
         Manage Programs
       </h1>
 
-      {/* Add Form */}
       <form
         onSubmit={submit}
         className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-10"
@@ -65,24 +73,21 @@ export default function ManagePrograms() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Program Title <span className="text-red-500">*</span>
+              Title <span className="text-red-500">*</span>
             </label>
             <input
               className="input"
-              placeholder="e.g. Free Education"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               required
             />
           </div>
-
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Slug (Optional)
             </label>
             <input
               className="input"
-              placeholder="Auto-generated if left blank"
               value={form.slug}
               onChange={(e) => setForm({ ...form, slug: e.target.value })}
             />
@@ -96,14 +101,13 @@ export default function ManagePrograms() {
           <textarea
             className="input"
             rows="3"
-            placeholder="Describe the program..."
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Category
@@ -126,64 +130,73 @@ export default function ManagePrograms() {
               ))}
             </select>
           </div>
-
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Lucide Icon Name
+              Icon
             </label>
             <input
               className="input"
-              placeholder="e.g. Heart, BookOpen"
               value={form.icon}
               onChange={(e) => setForm({ ...form, icon: e.target.value })}
             />
           </div>
-
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Display Order
+              Order
             </label>
             <input
               className="input"
               type="number"
-              placeholder="0"
               value={form.order}
               onChange={(e) => setForm({ ...form, order: +e.target.value })}
             />
           </div>
         </div>
 
-        <button className="btn-primary w-full md:w-auto px-8">
-          Add Program
+        <div className="mb-6 p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Upload Image
+          </label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImageFile(e.target.files[0])}
+            className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-brand-blue file:text-white"
+          />
+        </div>
+
+        <button className="btn-primary flex items-center gap-2">
+          <Upload size={18} /> Add Program
         </button>
       </form>
 
-      {/* List */}
       <div className="space-y-3">
         {items.map((p) => (
           <div
             key={p._id}
-            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"
           >
-            <div>
-              <p className="font-bold text-slate-800">{p.title}</p>
-              <p className="text-xs text-slate-500 mt-1">
-                Category: {p.category} <span className="mx-2">•</span> Slug:{" "}
-                {p.slug}
-              </p>
+            <div className="flex items-center gap-4">
+              {p.image && (
+                <img
+                  src={p.image}
+                  alt="cover"
+                  className="w-12 h-12 rounded object-cover"
+                />
+              )}
+              <div>
+                <p className="font-bold text-slate-800">{p.title}</p>
+                <p className="text-xs text-slate-500">{p.category}</p>
+              </div>
             </div>
             <button
               onClick={() => remove(p._id)}
-              className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
-              title="Delete Program"
+              className="p-2 bg-red-50 text-red-600 rounded-lg"
             >
               <Trash2 size={18} />
             </button>
           </div>
         ))}
-        {items.length === 0 && (
-          <p className="text-slate-500 text-center py-4">No programs found.</p>
-        )}
       </div>
     </div>
   );
