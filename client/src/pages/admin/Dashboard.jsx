@@ -1,150 +1,135 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../api/axios";
 import {
   DollarSign,
   Users,
-  Mail,
   Heart,
-  ChevronRight,
-  LayoutDashboard,
+  ArrowUpRight,
   CheckCircle,
   Clock,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Dashboard() {
-  const { admin, logout } = useAuth();
-  const navigate = useNavigate();
+  const { admin } = useAuth();
   const [stats, setStats] = useState({});
 
   useEffect(() => {
-    if (!admin) return navigate("/admin/login");
     API.get("/donations/stats")
       .then((r) => setStats(r.data))
       .catch((err) => console.error("Failed to load stats", err));
-  }, [admin, navigate]);
+  }, []);
 
-  const links = [
+  const statCards = [
     {
-      to: "/admin/programs",
-      label: "Manage Programs",
-      icon: LayoutDashboard,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
+      title: "Total Verified Funds",
+      value: `PKR ${stats.totalAmount || 0}`,
+      icon: DollarSign,
+      color: "bg-emerald-500",
+      bg: "bg-emerald-50 text-emerald-600",
     },
     {
-      to: "/admin/news",
-      label: "Manage News",
-      icon: Mail,
-      color: "text-purple-600",
-      bg: "bg-purple-50",
+      title: "Pending Donations",
+      value: stats.pendingCount || 0,
+      icon: Clock,
+      color: "bg-amber-500",
+      bg: "bg-amber-50 text-amber-600",
     },
     {
-      to: "/admin/donations",
-      label: "View Donations",
-      icon: Heart,
-      color: "text-red-600",
-      bg: "bg-red-50",
-    },
-    {
-      to: "/admin/contacts",
-      label: "Messages",
-      icon: Mail,
-      color: "text-green-600",
-      bg: "bg-green-50",
-    },
-    {
-      to: "/admin/volunteers",
-      label: "Volunteers",
-      icon: Users,
-      color: "text-orange-600",
-      bg: "bg-orange-50",
+      title: "Verified Donations",
+      value: stats.verifiedCount || 0,
+      icon: CheckCircle,
+      color: "bg-blue-500",
+      bg: "bg-blue-50 text-blue-600",
     },
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
+    <div className="space-y-6">
+      {/* Welcome Banner */}
+      <div className="bg-gradient-to-r from-brand-blue to-blue-900 rounded-2xl p-8 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-800">
-            Admin Dashboard
+          <h1 className="text-3xl font-bold mb-2">
+            Welcome back, {admin?.name}! 👋
           </h1>
-          <p className="text-slate-500 mt-1">
-            Welcome back,{" "}
-            <span className="font-semibold text-brand-blue">{admin?.name}</span>
+          <p className="text-blue-100">
+            Here is what's happening with HDS Neki Foundation today.
           </p>
         </div>
-        <button
-          onClick={() => {
-            logout();
-            navigate("/admin/login");
-          }}
-          className="px-5 py-2.5 bg-red-50 text-red-600 rounded-lg text-sm font-bold hover:bg-red-100 transition-colors w-fit"
+        <Link
+          to="/"
+          className="flex items-center gap-2 bg-white text-brand-blue px-5 py-2.5 rounded-full font-bold hover:bg-slate-100 transition-colors shrink-0"
         >
-          Logout
-        </button>
+          View Live Website <ArrowUpRight size={18} />
+        </Link>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid md:grid-cols-3 gap-6 mb-12">
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <p className="text-emerald-100 font-medium">Total Verified (PKR)</p>
-            <DollarSign className="text-emerald-200" size={24} />
-          </div>
-          <p className="text-4xl font-extrabold mt-2">
-            {stats.totalAmount || 0}
-          </p>
-        </div>
-
-        <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <p className="text-amber-100 font-medium">Pending Requests</p>
-            <Clock className="text-amber-200" size={24} />
-          </div>
-          <p className="text-4xl font-extrabold mt-2">
-            {stats.pendingCount || 0}
-          </p>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white shadow-lg">
-          <div className="flex items-center justify-between">
-            <p className="text-blue-100 font-medium">Verified Donations</p>
-            <CheckCircle className="text-blue-200" size={24} />
-          </div>
-          <p className="text-4xl font-extrabold mt-2">
-            {stats.verifiedCount || 0}
-          </p>
-        </div>
-      </div>
-
-      {/* Quick Links */}
-      <h2 className="text-xl font-bold text-slate-800 mb-4">Quick Actions</h2>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {links.map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className="group flex items-center justify-between p-5 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-blue transition-all"
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {statCards.map((card, idx) => (
+          <div
+            key={idx}
+            className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-4"
           >
-            <div className="flex items-center gap-4">
-              <div
-                className={`p-3 rounded-xl ${l.bg} ${l.color} group-hover:scale-110 transition-transform`}
-              >
-                <l.icon size={22} />
-              </div>
-              <span className="font-semibold text-slate-700 group-hover:text-brand-blue transition-colors">
-                {l.label}
-              </span>
+            <div
+              className={`w-14 h-14 rounded-xl flex items-center justify-center ${card.bg}`}
+            >
+              <card.icon size={28} />
             </div>
-            <ChevronRight
-              size={20}
-              className="text-slate-300 group-hover:text-brand-blue transition-colors"
-            />
-          </Link>
+            <div>
+              <p className="text-sm font-medium text-slate-500">{card.title}</p>
+              <p className="text-2xl font-extrabold text-slate-800">
+                {card.value}
+              </p>
+            </div>
+          </div>
         ))}
+      </div>
+
+      {/* Recent Activity / Quick Actions Placeholder */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-slate-800">Quick Actions</h3>
+          </div>
+          <div className="space-y-3">
+            <Link
+              to="/admin/donations"
+              className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 border border-slate-100 transition-colors group"
+            >
+              <span className="font-medium text-slate-700 group-hover:text-brand-blue">
+                Review Pending Donations
+              </span>
+              <ArrowUpRight
+                size={16}
+                className="text-slate-400 group-hover:text-brand-blue"
+              />
+            </Link>
+            <Link
+              to="/admin/volunteers"
+              className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 border border-slate-100 transition-colors group"
+            >
+              <span className="font-medium text-slate-700 group-hover:text-brand-blue">
+                Approve Volunteer Applications
+              </span>
+              <ArrowUpRight
+                size={16}
+                className="text-slate-400 group-hover:text-brand-blue"
+              />
+            </Link>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 bg-brand-green/10 text-brand-green rounded-full flex items-center justify-center mb-3">
+            <Heart size={32} />
+          </div>
+          <h3 className="font-bold text-slate-800">HDS Neki Foundation</h3>
+          <p className="text-sm text-slate-500 mt-1 max-w-xs">
+            Serving communities in Peshawar and Khyber Pakhtunkhwa since 2020.
+          </p>
+        </div>
       </div>
     </div>
   );
