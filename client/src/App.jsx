@@ -6,7 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 // Layouts
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import AdminLayout from "./components/AdminLayout"; // Import the new layout
+import AdminLayout from "./components/AdminLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 // Public Pages
@@ -32,14 +32,16 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        {/* Navbar is now global, so it shows everywhere */}
+        <Navbar />
+
         <Routes>
-          {/* Public Routes with Standard Navbar/Footer */}
+          {/* Public Routes */}
           <Route
             path="/"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <Home />
                 </main>
                 <Footer />
@@ -50,8 +52,7 @@ export default function App() {
             path="/about"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <About />
                 </main>
                 <Footer />
@@ -62,8 +63,7 @@ export default function App() {
             path="/programs"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <Programs />
                 </main>
                 <Footer />
@@ -74,8 +74,7 @@ export default function App() {
             path="/news"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <News />
                 </main>
                 <Footer />
@@ -86,8 +85,7 @@ export default function App() {
             path="/news/:slug"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <NewsDetail />
                 </main>
                 <Footer />
@@ -98,8 +96,7 @@ export default function App() {
             path="/donate"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <Donate />
                 </main>
                 <Footer />
@@ -110,8 +107,7 @@ export default function App() {
             path="/volunteer"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <Volunteer />
                 </main>
                 <Footer />
@@ -122,8 +118,7 @@ export default function App() {
             path="/contact"
             element={
               <>
-                <Navbar />
-                <main className="min-h-screen">
+                <main className="min-h-[80vh]">
                   <Contact />
                 </main>
                 <Footer />
@@ -131,10 +126,10 @@ export default function App() {
             }
           />
 
-          {/* Admin Login (No Sidebar) */}
+          {/* Admin Login */}
           <Route path="/admin/login" element={<Login />} />
 
-          {/* Protected Admin Routes with Sidebar Layout */}
+          {/* Protected Admin Routes */}
           <Route
             path="/admin"
             element={
