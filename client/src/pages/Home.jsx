@@ -103,25 +103,27 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="bg-slate-50 py-8 md:py-12 relative z-30 -mt-6 md:-mt-8 max-w-6xl mx-auto rounded-3xl shadow-xl border border-white mx-4 md:mx-auto">
-        <div className="px-4 md:px-8 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {stats.map((s) => (
-            <div key={s.label} className="text-center group">
-              <div className="w-10 h-10 md:w-14 md:h-14 mx-auto bg-brand-blue/5 rounded-2xl flex items-center justify-center mb-2 md:mb-3 group-hover:bg-brand-blue group-hover:text-white transition-colors">
-                <s.icon
-                  className="text-brand-green group-hover:text-white transition-colors"
-                  size={20}
-                />
+      {/* STATS SECTION (Now placed below slider) */}
+      <section className="bg-white border-b border-slate-100 py-12 md:py-16">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-6">
+            {stats.map((s) => (
+              <div key={s.label} className="text-center group">
+                <div className="w-14 h-14 md:w-16 md:h-16 mx-auto bg-brand-blue/5 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-brand-blue group-hover:-translate-y-1 transition-all duration-300">
+                  <s.icon
+                    className="text-brand-green group-hover:text-white transition-colors"
+                    size={28}
+                  />
+                </div>
+                <p className="text-3xl md:text-4xl font-extrabold text-slate-800 mb-1">
+                  {s.value}
+                </p>
+                <p className="text-sm md:text-base font-semibold text-slate-500 uppercase tracking-wide">
+                  {s.label}
+                </p>
               </div>
-              <p className="text-xl md:text-3xl font-extrabold text-slate-800">
-                {s.value}
-              </p>
-              <p className="text-xs md:text-sm font-medium text-slate-500">
-                {s.label}
-              </p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
