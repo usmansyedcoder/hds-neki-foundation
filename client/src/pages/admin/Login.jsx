@@ -1,11 +1,11 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "react-toastify";
 
 export default function Login() {
   const { register, handleSubmit } = useForm();
-  const { login } = useAuth();
+  const { login, admin, loading } = useAuth(); // <-- Get admin and loading
   const navigate = useNavigate();
 
   const onSubmit = async (data) => {
@@ -17,6 +17,11 @@ export default function Login() {
       toast.error(err.response?.data?.message || "Login failed");
     }
   };
+
+  // If already logged in, skip the login page
+  if (!loading && admin) {
+    return <Navigate to="/admin" replace />;
+  }
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4">
