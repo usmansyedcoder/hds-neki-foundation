@@ -55,12 +55,6 @@ export default function Dashboard() {
             Here is what's happening with HDS Neki Foundation today.
           </p>
         </div>
-        <Link
-          to="/"
-          className="flex items-center gap-2 bg-white text-brand-blue px-5 py-2.5 rounded-full font-bold hover:bg-slate-100 transition-colors shrink-0"
-        >
-          View Live Website <ArrowUpRight size={18} />
-        </Link>
       </div>
 
       {/* Stats Grid */}
