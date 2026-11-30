@@ -19,19 +19,35 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-blue to-brand-green flex items-center justify-center text-white font-bold">
+        {/* LOGO SECTION */}
+        <Link to="/" className="flex items-center gap-3">
+          <img
+            src="/logo.png"
+            alt="HDS Neki Foundation Logo"
+            className="w-12 h-12 object-contain"
+            onError={(e) => {
+              // Fallback if image isn't added yet
+              e.target.style.display = "none";
+              e.target.nextSibling.style.display = "flex";
+            }}
+          />
+          {/* Fallback text circle */}
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-blue to-brand-green hidden items-center justify-center text-white font-bold">
             HDS
           </div>
+
           <div className="leading-tight">
-            <p className="font-bold text-brand-blue">HDS Neki Foundation</p>
-            <p className="text-xs text-slate-500">Peshawar · Since 2020</p>
+            <p className="font-bold text-brand-blue text-lg">
+              HDS Neki Foundation
+            </p>
+            <p className="text-xs text-slate-500 font-medium tracking-wide">
+              Peshawar · Since 2020
+            </p>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6">
-          {/* Always show public links */}
           {links.map((l) => (
             <NavLink
               key={l.to}
@@ -49,20 +65,18 @@ export default function Navbar() {
             </NavLink>
           ))}
 
-          {/* Show Admin Dashboard button if logged in */}
           {admin && (
             <Link
               to="/admin"
               className="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-full transition ml-2"
             >
-              Admin Dashboard
+              <LayoutDashboard size={16} /> Admin Dashboard
             </Link>
           )}
 
-          {/* Always show Donate button */}
           <Link
             to="/donate"
-            className="flex items-center gap-2 bg-brand-green text-white px-5 py-2 rounded-full font-semibold hover:bg-green-600 transition text-sm"
+            className="flex items-center gap-2 bg-brand-green text-white px-5 py-2 rounded-full font-semibold hover:bg-green-600 transition text-sm shadow-md hover:shadow-lg"
           >
             <Heart size={16} /> Donate
           </Link>
