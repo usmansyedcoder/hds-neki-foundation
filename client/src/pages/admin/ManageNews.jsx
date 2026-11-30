@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../api/axios";
 import { toast } from "react-toastify";
-import { Trash2, Upload } from "lucide-react";
+import { Trash2, Upload, Edit, X } from "lucide-react";
 
 const empty = { title: "", slug: "", excerpt: "", content: "" };
 
@@ -9,6 +9,7 @@ export default function ManageNews() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(empty);
   const [imageFile, setImageFile] = useState(null);
+  const [editId, setEditId] = useState(null);
 
   const load = () => API.get("/news/all").then((r) => setItems(r.data));
   useEffect(() => {
@@ -22,21 +23,49 @@ export default function ManageNews() {
       Object.keys(form).forEach((key) => formData.append(key, form[key]));
       if (imageFile) formData.append("image", imageFile);
 
-      await API.post("/news", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      toast.success("News published");
+      if (editId) {
+        await API.put(`/news/${editId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        toast.success("Article updated");
+      } else {
+        await API.post("/news", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        toast.success("Article published");
+      }
+
       setForm(empty);
       setImageFile(null);
+      setEditId(null);
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || "Error");
     }
   };
 
+  const handleEditClick = (article) => {
+    setForm({
+      title: article.title,
+      slug: article.slug,
+      excerpt: article.excerpt,
+      content: article.content,
+    });
+    setEditId(article._id);
+    setImageFile(null);
+    window.scrollTo(0, 0);
+  };
+
+  const cancelEdit = () => {
+    setForm(empty);
+    setEditId(null);
+    setImageFile(null);
+  };
+
   const remove = async (id) => {
     if (!window.confirm("Delete this article?")) return;
     await API.delete(`/news/${id}`);
+    toast.success("Article deleted");
     load();
   };
 
@@ -46,11 +75,22 @@ export default function ManageNews() {
 
       <form
         onSubmit={submit}
-        className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-10"
+        className={`bg-white rounded-2xl shadow-sm border p-6 mb-10 ${editId ? "border-brand-blue ring-1 ring-brand-blue" : "border-slate-200"}`}
       >
-        <h2 className="text-lg font-semibold text-slate-700 mb-4">
-          Publish New Article
-        </h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-semibold text-slate-700">
+            {editId ? "✏️ Edit Article" : "Publish New Article"}
+          </h2>
+          {editId && (
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="text-sm text-red-500 hover:text-red-700 flex items-center gap-1"
+            >
+              <X size={16} /> Cancel Edit
+            </button>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
@@ -104,7 +144,9 @@ export default function ManageNews() {
 
         <div className="mb-6 p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50">
           <label className="block text-sm font-medium text-slate-700 mb-2">
-            Upload Cover Image
+            {editId
+              ? "Replace Image (Leave blank to keep current)"
+              : "Upload Cover Image"}
           </label>
           <input
             type="file"
@@ -115,7 +157,15 @@ export default function ManageNews() {
         </div>
 
         <button className="btn-primary flex items-center gap-2">
-          <Upload size={18} /> Publish Article
+          {editId ? (
+            <>
+              <Edit size={18} /> Update Article
+            </>
+          ) : (
+            <>
+              <Upload size={18} /> Publish Article
+            </>
+          )}
         </button>
       </form>
 
@@ -123,7 +173,7 @@ export default function ManageNews() {
         {items.map((n) => (
           <div
             key={n._id}
-            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"
+            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center hover:shadow-md transition-shadow"
           >
             <div className="flex items-center gap-4">
               {n.image && (
@@ -140,12 +190,22 @@ export default function ManageNews() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => remove(n._id)}
-              className="p-2 bg-red-50 text-red-600 rounded-lg"
-            >
-              <Trash2 size={18} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleEditClick(n)}
+                className="p-2 bg-blue-50 text-brand-blue rounded-lg hover:bg-blue-100 transition-colors"
+                title="Edit"
+              >
+                <Edit size={18} />
+              </button>
+              <button
+                onClick={() => remove(n._id)}
+                className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                title="Delete"
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
           </div>
         ))}
       </div>

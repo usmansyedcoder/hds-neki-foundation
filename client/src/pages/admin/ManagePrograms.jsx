@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../api/axios";
 import { toast } from "react-toastify";
-import { Trash2, Upload } from "lucide-react";
+import { Trash2, Upload, Edit, X } from "lucide-react";
 
 const emptyForm = {
   title: "",
@@ -16,6 +16,7 @@ export default function ManagePrograms() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState(null);
+  const [editId, setEditId] = useState(null); // Tracks if we are editing
 
   const load = () => API.get("/programs/all").then((r) => setItems(r.data));
   useEffect(() => {
@@ -37,16 +38,45 @@ export default function ManagePrograms() {
           .replace(/(^-|-$)/g, "");
       formData.set("slug", slug);
 
-      await API.post("/programs", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      toast.success("Program added");
+      if (editId) {
+        await API.put(`/programs/${editId}`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        toast.success("Program updated");
+      } else {
+        await API.post("/programs", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+        toast.success("Program added");
+      }
+
       setForm(emptyForm);
       setImageFile(null);
+      setEditId(null);
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || "Error");
     }
+  };
+
+  const handleEditClick = (program) => {
+    setForm({
+      title: program.title,
+      slug: program.slug,
+      description: program.description,
+      category: program.category,
+      icon: program.icon,
+      order: program.order,
+    });
+    setEditId(program._id);
+    setImageFile(null);
+    window.scrollTo(0, 0); // Scroll to top to see the form
+  };
+
+  const cancelEdit = () => {
+    setForm(emptyForm);
+    setEditId(null);
+    setImageFile(null);
   };
 
   const remove = async (id) => {
@@ -64,11 +94,22 @@ export default function ManagePrograms() {
 
       <form
         onSubmit={submit}
-        className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-10"
+        className={`bg-white rounded-2xl shadow-sm border p-6 mb-10 ${editId ? "border-brand-blue ring-1 ring-brand-blue" : "border-slate-200"}`}
       >
-        <h2 className="text-lg font-semibold text-slate-700 mb-4">
-          Add New Program
-        </h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-semibold text-slate-700">
+            {editId ? "✏️ Edit Program" : "Add New Program"}
+          </h2>
+          {editId && (
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="text-sm text-red-500 hover:text-red-700 flex items-center gap-1"
+            >
+              <X size={16} /> Cancel Edit
+            </button>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
@@ -155,7 +196,9 @@ export default function ManagePrograms() {
 
         <div className="mb-6 p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50">
           <label className="block text-sm font-medium text-slate-700 mb-2">
-            Upload Image
+            {editId
+              ? "Replace Image (Leave blank to keep current)"
+              : "Upload Image"}
           </label>
           <input
             type="file"
@@ -166,7 +209,15 @@ export default function ManagePrograms() {
         </div>
 
         <button className="btn-primary flex items-center gap-2">
-          <Upload size={18} /> Add Program
+          {editId ? (
+            <>
+              <Edit size={18} /> Update Program
+            </>
+          ) : (
+            <>
+              <Upload size={18} /> Add Program
+            </>
+          )}
         </button>
       </form>
 
@@ -174,7 +225,7 @@ export default function ManagePrograms() {
         {items.map((p) => (
           <div
             key={p._id}
-            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center"
+            className="bg-white border border-slate-200 rounded-xl p-4 flex justify-between items-center hover:shadow-md transition-shadow"
           >
             <div className="flex items-center gap-4">
               {p.image && (
@@ -189,12 +240,22 @@ export default function ManagePrograms() {
                 <p className="text-xs text-slate-500">{p.category}</p>
               </div>
             </div>
-            <button
-              onClick={() => remove(p._id)}
-              className="p-2 bg-red-50 text-red-600 rounded-lg"
-            >
-              <Trash2 size={18} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleEditClick(p)}
+                className="p-2 bg-blue-50 text-brand-blue rounded-lg hover:bg-blue-100 transition-colors"
+                title="Edit"
+              >
+                <Edit size={18} />
+              </button>
+              <button
+                onClick={() => remove(p._id)}
+                className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                title="Delete"
+              >
+                <Trash2 size={18} />
+              </button>
+            </div>
           </div>
         ))}
       </div>
