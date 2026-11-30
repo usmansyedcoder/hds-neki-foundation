@@ -12,7 +12,14 @@ const stats = [
 ];
 
 // Add the images you saved in the public folder here
-const heroImages = ["/slider1.png", "/slider2.png"];
+const heroImages = [
+  "/slider1.png",
+  "/slider1.jpg",
+  "/slider2.jpg",
+  "/slider3.jpg",
+  "/slider4.jpg",
+  "/slider2.png",
+];
 
 export default function Home() {
   const [programs, setPrograms] = useState([]);
