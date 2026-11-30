@@ -28,15 +28,25 @@ import ManageDonations from "./pages/admin/ManageDonations";
 import ManageContacts from "./pages/admin/ManageContacts";
 import ManageVolunteers from "./pages/admin/ManageVolunteers";
 
-// 1. Create a Public Layout wrapper
+// 1. Public Layout
 const PublicLayout = () => {
   return (
     <>
       <Navbar />
       <main className="min-h-[80vh]">
-        <Outlet /> {/* This renders the specific public page */}
+        <Outlet />
       </main>
       <Footer />
+    </>
+  );
+};
+
+// 2. Admin Layout (Wrapped with Navbar!)
+const AdminWrapper = () => {
+  return (
+    <>
+      <Navbar />
+      <AdminLayout /> {/* The Sidebar Layout renders here */}
     </>
   );
 };
@@ -46,7 +56,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* PUBLIC ROUTES (Wrapped in Navbar + Footer) */}
+          {/* PUBLIC ROUTES */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
@@ -58,15 +68,15 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
           </Route>
 
-          {/* ADMIN LOGIN (Standalone, no Navbar/Footer) */}
+          {/* ADMIN LOGIN (Standalone) */}
           <Route path="/admin/login" element={<Login />} />
 
-          {/* PROTECTED ADMIN ROUTES (Wrapped in Sidebar Layout) */}
+          {/* PROTECTED ADMIN ROUTES */}
           <Route
             path="/admin"
             element={
               <ProtectedRoute>
-                <AdminLayout />
+                <AdminWrapper />
               </ProtectedRoute>
             }
           >
