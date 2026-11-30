@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import API from "../../api/axios";
+import { useNavigate, Link } from "react-router-dom"; // <-- Imported useNavigate
 import {
   DollarSign,
-  Users,
   Heart,
   ArrowUpRight,
   CheckCircle,
   Clock,
+  LogOut, // <-- Imported LogOut icon
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 export default function Dashboard() {
-  const { admin } = useAuth();
+  const { logout } = useAuth(); // <-- Added logout from context
+  const navigate = useNavigate(); // <-- Initialize navigate
   const [stats, setStats] = useState({});
 
   useEffect(() => {
@@ -20,6 +21,11 @@ export default function Dashboard() {
       .then((r) => setStats(r.data))
       .catch((err) => console.error("Failed to load stats", err));
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/admin/login");
+  };
 
   const statCards = [
     {
@@ -48,13 +54,22 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-brand-blue to-blue-900 rounded-2xl p-8 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-brand-blue to-blue-900 rounded-2xl p-8 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-bold mb-2">Welcome back!</h1>
           <p className="text-blue-100">
             Here is what's happening with HDS Neki Foundation today.
           </p>
         </div>
+
+        {/* LOGOUT BUTTON */}
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 bg-white/10 hover:bg-red-500 hover:text-white text-red-100 px-5 py-2.5 rounded-full font-semibold transition-all border border-white/20 hover:border-red-500"
+        >
+          <LogOut size={18} />
+          Logout
+        </button>
       </div>
 
       {/* Stats Grid */}
@@ -79,7 +94,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Recent Activity / Quick Actions Placeholder */}
+      {/* Recent Activity / Quick Actions */}
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
@@ -104,6 +119,18 @@ export default function Dashboard() {
             >
               <span className="font-medium text-slate-700 group-hover:text-brand-blue">
                 Approve Volunteer Applications
+              </span>
+              <ArrowUpRight
+                size={16}
+                className="text-slate-400 group-hover:text-brand-blue"
+              />
+            </Link>
+            <Link
+              to="/admin/contacts"
+              className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 border border-slate-100 transition-colors group"
+            >
+              <span className="font-medium text-slate-700 group-hover:text-brand-blue">
+                Read Contact Messages
               </span>
               <ArrowUpRight
                 size={16}
