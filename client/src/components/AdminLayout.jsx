@@ -26,11 +26,11 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-64px)] bg-slate-50 overflow-hidden">
+    <div className="flex min-h-screen bg-slate-50 relative">
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -38,31 +38,28 @@ export default function AdminLayout() {
       {/* Sidebar */}
       <aside
         className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 transform transition-transform duration-300 ease-in-out flex flex-col pt-16 lg:pt-0
-        ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:static"}
+        fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 transform transition-transform duration-300 ease-in-out flex flex-col
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
       `}
       >
-        {/* Mobile Close Button (Hidden on Desktop) */}
-        <div className="absolute top-4 right-4 lg:hidden">
-          <button
-            className="text-slate-400 hover:text-white"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <X size={24} />
-          </button>
-        </div>
-
-        <div className="hidden lg:flex h-16 items-center px-6 border-b border-slate-800 bg-slate-950">
+        {/* Sidebar Header */}
+        <div className="h-16 flex items-center px-6 border-b border-slate-800 bg-slate-950">
           <div className="flex items-center gap-2 text-white font-bold text-lg">
             <div className="w-8 h-8 rounded-full bg-brand-green flex items-center justify-center">
               H
             </div>
             Admin Panel
           </div>
+          <button
+            className="ml-auto lg:hidden text-slate-400 hover:text-white"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <X size={20} />
+          </button>
         </div>
 
         {/* Sidebar Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1 mt-10 lg:mt-0">
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           {navItems.map((item) => (
             <NavLink
               key={item.name}
@@ -84,7 +81,7 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        {/* Sidebar Footer / User Profile */}
+        {/* Sidebar Footer */}
         <div className="p-4 border-t border-slate-800 bg-slate-950">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold">
@@ -101,19 +98,19 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Mobile Top Header for Sidebar Toggle */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center px-4 lg:hidden shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 transition-all duration-300">
+        {/* Mobile Top Header */}
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center px-4 lg:hidden sticky top-0 z-30 shrink-0">
           <button
             className="text-slate-500 hover:text-slate-700 flex items-center gap-2 font-semibold"
             onClick={() => setSidebarOpen(true)}
           >
-            <Menu size={20} /> Admin Menu
+            <Menu size={20} /> Menu
           </button>
         </header>
 
-        {/* Page Content (Renders the specific Admin Page) */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-8">
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>

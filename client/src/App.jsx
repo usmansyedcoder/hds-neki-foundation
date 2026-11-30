@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider } from "./context/AuthContext";
@@ -28,108 +28,40 @@ import ManageDonations from "./pages/admin/ManageDonations";
 import ManageContacts from "./pages/admin/ManageContacts";
 import ManageVolunteers from "./pages/admin/ManageVolunteers";
 
+// 1. Create a Public Layout wrapper
+const PublicLayout = () => {
+  return (
+    <>
+      <Navbar />
+      <main className="min-h-[80vh]">
+        <Outlet /> {/* This renders the specific public page */}
+      </main>
+      <Footer />
+    </>
+  );
+};
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        {/* Navbar is now global, so it shows everywhere */}
-        <Navbar />
-
         <Routes>
-          {/* Public Routes */}
-          <Route
-            path="/"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <Home />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/about"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <About />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/programs"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <Programs />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/news"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <News />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/news/:slug"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <NewsDetail />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/donate"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <Donate />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/volunteer"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <Volunteer />
-                </main>
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/contact"
-            element={
-              <>
-                <main className="min-h-[80vh]">
-                  <Contact />
-                </main>
-                <Footer />
-              </>
-            }
-          />
+          {/* PUBLIC ROUTES (Wrapped in Navbar + Footer) */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/news" element={<News />} />
+            <Route path="/news/:slug" element={<NewsDetail />} />
+            <Route path="/donate" element={<Donate />} />
+            <Route path="/volunteer" element={<Volunteer />} />
+            <Route path="/contact" element={<Contact />} />
+          </Route>
 
-          {/* Admin Login */}
+          {/* ADMIN LOGIN (Standalone, no Navbar/Footer) */}
           <Route path="/admin/login" element={<Login />} />
 
-          {/* Protected Admin Routes */}
+          {/* PROTECTED ADMIN ROUTES (Wrapped in Sidebar Layout) */}
           <Route
             path="/admin"
             element={
