@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, Heart, LayoutDashboard } from "lucide-react";
+import { Menu, X, Heart } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const links = [
@@ -70,7 +70,7 @@ export default function Navbar() {
               to="/admin"
               className="flex items-center gap-2 text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-full transition ml-2"
             >
-              <LayoutDashboard size={16} /> Admin Dashboard
+              Admin Dashboard
             </Link>
           )}
 
