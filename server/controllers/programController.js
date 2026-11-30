@@ -30,7 +30,9 @@ exports.getProgramBySlug = async (req, res) => {
 
 exports.createProgram = async (req, res) => {
   try {
-    const program = await Program.create(req.body);
+    const data = { ...req.body };
+    if (req.file) data.image = req.file.path; // Cloudinary URL
+    const program = await Program.create(data);
     res.status(201).json(program);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -39,7 +41,9 @@ exports.createProgram = async (req, res) => {
 
 exports.updateProgram = async (req, res) => {
   try {
-    const program = await Program.findByIdAndUpdate(req.params.id, req.body, {
+    const data = { ...req.body };
+    if (req.file) data.image = req.file.path;
+    const program = await Program.findByIdAndUpdate(req.params.id, data, {
       new: true,
     });
     if (!program) return res.status(404).json({ message: "Not found" });

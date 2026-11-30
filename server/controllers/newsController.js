@@ -1,5 +1,4 @@
 const News = require("../models/News");
-
 const slugify = (str) =>
   str
     .toLowerCase()
@@ -38,6 +37,7 @@ exports.createNews = async (req, res) => {
   try {
     const data = { ...req.body };
     if (!data.slug) data.slug = slugify(data.title);
+    if (req.file) data.image = req.file.path;
     const news = await News.create(data);
     res.status(201).json(news);
   } catch (error) {
@@ -47,7 +47,9 @@ exports.createNews = async (req, res) => {
 
 exports.updateNews = async (req, res) => {
   try {
-    const news = await News.findByIdAndUpdate(req.params.id, req.body, {
+    const data = { ...req.body };
+    if (req.file) data.image = req.file.path;
+    const news = await News.findByIdAndUpdate(req.params.id, data, {
       new: true,
     });
     if (!news) return res.status(404).json({ message: "Not found" });
