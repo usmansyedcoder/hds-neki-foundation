@@ -1,18 +1,26 @@
+
 {
-  "name": "server",
+  "name": "hds-neki-foundation-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend API for HDS Neki Foundation",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed": "node seed.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "mern",
+    "express",
+    "mongodb",
+    "hds-neki-foundation"
+  ],
+  "author": "Muhammad Usman",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cloudinary": "^1.41.3",
