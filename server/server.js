@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -31,27 +32,33 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (
-        !origin ||
-        allowedOrigins.length === 0 ||
-        allowedOrigins.includes(origin.replace(/\/$/, ""))
-      ) {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
         return callback(null, true);
       }
 
       return callback(new Error("Not allowed by CORS"));
     },
-  }),
+    credentials: true,
+  })
 );
 
 // Body parser
 app.use(express.json({ limit: "10mb" }));
+app.use(morgan("combined"));
 
-app.use(morgan("dev"));
+// Root API endpoint (no database required)
+app.get("/api", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "HDS Neki Foundation API is running",
+    health: "/api/health",
+  });
+});
 
 // Health check
 app.get("/api/health", (req, res) => {
-  res.json({
+  res.status(200).json({
+    success: true,
     status: "ok",
     org: "HDS Neki Foundation",
   });
@@ -66,7 +73,7 @@ const limiter = rateLimit({
 
 app.use("/api", limiter);
 
-// Ensure MongoDB is connected before API requests
+// Database connection middleware
 app.use("/api", async (req, res, next) => {
   try {
     await connectDB();
@@ -95,12 +102,11 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// Local development
+// Hostinger Node.js deployment
 if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
 }
 
-// Vercel serverless export
 module.exports = app;
